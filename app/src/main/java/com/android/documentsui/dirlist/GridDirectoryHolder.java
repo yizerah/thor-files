@@ -1,0 +1,106 @@
+// Modified from the AOSP original for Thor Files.
+/*
+ * Copyright (C) 2015 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.android.documentsui.dirlist;
+
+import static com.android.documentsui.DevicePolicyResources.Drawables.Style.SOLID_COLORED;
+import static com.android.documentsui.DevicePolicyResources.Drawables.WORK_PROFILE_ICON;
+import static com.android.documentsui.base.DocumentInfo.getCursorString;
+
+import android.app.admin.DevicePolicyManager;
+import android.content.Context;
+import android.database.Cursor;
+import android.graphics.drawable.Drawable;
+import android.os.Build;
+import android.provider.DocumentsContract.Document;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.annotation.RequiresApi;
+
+import com.android.documentsui.R;
+import com.android.modules.utils.build.SdkLevel;
+
+final class GridDirectoryHolder extends DocumentHolder {
+
+    final TextView mTitle;
+
+    private final ImageView mIconCheck;
+    private final ImageView mIconBriefcase;
+
+    public GridDirectoryHolder(Context context, ViewGroup parent) {
+        super(context, parent, R.layout.item_dir_grid);
+
+        mTitle = (TextView) itemView.findViewById(android.R.id.title);
+        mIconCheck = (ImageView) itemView.findViewById(R.id.icon_check);
+        mIconBriefcase = (ImageView) itemView.findViewById(R.id.icon_briefcase);
+
+        if (SdkLevel.isAtLeastT()) {
+            setUpdatableWorkProfileIcon(context);
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private void setUpdatableWorkProfileIcon(Context context) {
+        DevicePolicyManager dpm = context.getSystemService(DevicePolicyManager.class);
+        Drawable drawable = dpm.getResources().getDrawable(WORK_PROFILE_ICON, SOLID_COLORED, () ->
+                context.getDrawable(R.drawable.ic_briefcase));
+        mIconBriefcase.setImageDrawable(drawable);
+    }
+
+    @Override
+    public void setSelected(boolean selected, boolean animate) {
+        super.setSelected(selected, animate);
+        float checkAlpha = selected ? 1f : 0f;
+
+        if (animate) {
+            fade(mIconCheck, checkAlpha).start();
+        } else {
+            mIconCheck.setAlpha(checkAlpha);
+        }
+    }
+
+    @Override
+    public void bindBriefcaseIcon(boolean show) {
+        mIconBriefcase.setVisibility(show ? View.VISIBLE : View.GONE);
+    }
+
+    @Override
+    public boolean inDragRegion(MotionEvent event) {
+        // Entire grid box should be draggable
+        return true;
+    }
+
+    /**
+     * Bind this view to the given document for display.
+     * @param cursor Pointing to the item to be bound.
+     * @param modelId The model ID of the item.
+     */
+    @Override
+    public void bind(Cursor cursor, String modelId) {
+        assert(cursor != null);
+
+        this.mModelId = modelId;
+
+        mTitle.setText(
+                getCursorString(cursor, Document.COLUMN_DISPLAY_NAME),
+                TextView.BufferType.SPANNABLE);
+    }
+}

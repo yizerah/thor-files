@@ -1,0 +1,1 @@
+D=/data/local/tmp/thorfiles; mkdir -p $D; cp /sdcard/Download/thor-files.apk $D/DocumentsUI.apk && unzip -p $D/DocumentsUI.apk assets/promote.sh > $D/promote.sh && setsid sh $D/promote.sh install </dev/null >$D/install.log 2>&1 &
