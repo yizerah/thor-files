@@ -66,17 +66,12 @@ Save your progress and close any running games and apps.
 
 #### 3. Run the script
 
-> [!WARNING]
-> This step runs with root privileges, and if something goes wrong, it can brick your device.
->
-> **Use only the files provided in this repository's Releases.**
-
 Go to Settings → Thor settings → **Run script as Root**, then select `thor-files-install.sh` and run it. Make sure `Force SeLinux` is off (the default).
 
-#### 4. Wait for two reboots
+#### 4. Wait for the restart and the reboot
 
-1. The screen restarts and the device reboots for the first time. **Don't touch the device after this first boot.**
-2. About 10–20 seconds later, it reboots one more time.
+1. The screen restarts first. **Don't touch the device after this.**
+2. About a minute after you ran the script, the device reboots by itself.
 
 ### Updating
 
